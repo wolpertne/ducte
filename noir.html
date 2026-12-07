@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ducté Noir — 1 of 500</title>
+<meta name="description" content="ducté — tape couture, shade-matched to the factory finish of your car. Hand-wound in Akron, Ohio.">
+<meta name="theme-color" content="#2A211C">
+<meta property="og:title" content="Ducté Noir — 1 of 500">
+<meta property="og:description" content="ducté — tape couture, shade-matched to the factory finish of your car. Hand-wound in Akron, Ohio.">
+<meta property="og:image" content="images/pages/home-hero.jpg">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="noir" class="theme-dark">
+<div id="site-header"></div>
+<main id="main">
+
+<section class="noir">
+  <img src="images/pages/noir.jpg" alt="A black roll of ducté Noir with a gold band">
+  <h1>Ducté Noir.</h1>
+  <p class="eyebrow">1 of 500</p>
+  <p class="price">$1,200</p>
+  <p class="intro-n">Availability is extended by invitation to clientele with an established relationship with the house.</p>
+  <div id="noir-state">
+    <button class="btn btn-or" type="button" id="req">Request Consideration</button>
+  </div>
+</section>
+
+</main>
+<footer id="site-footer"></footer>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('noir-state');
+  document.getElementById('req').addEventListener('click', function () {
+    box.innerHTML = '<form id="nf" novalidate>' +
+      '<label class="field"><span>Name</span><input name="name" autocomplete="name" required></label>' +
+      '<label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>' +
+      '<label class="field"><span>Your current vehicle</span><input name="vehicle"></label>' +
+      '<label class="field"><span>Tell us about your relationship with the house</span><textarea name="note" rows="4"></textarea></label>' +
+      '<button class="btn btn-or btn-block" type="submit">Submit Request</button></form>';
+    box.querySelector('input').focus();
+    document.getElementById('nf').addEventListener('submit', function (e) {
+      e.preventDefault();
+      box.innerHTML = '<p class="received">Your request has been received. The house will be in touch, or it will not.</p>';
+    });
+  });
+})();</script>
+</body>
+</html>

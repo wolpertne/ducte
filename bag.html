@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Bag — ducté</title>
+<meta name="description" content="ducté — tape couture, shade-matched to the factory finish of your car. Hand-wound in Akron, Ohio.">
+<meta name="theme-color" content="#2A211C">
+<meta property="og:title" content="Your Bag — ducté">
+<meta property="og:description" content="ducté — tape couture, shade-matched to the factory finish of your car. Hand-wound in Akron, Ohio.">
+<meta property="og:image" content="images/pages/home-hero.jpg">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="bag">
+<div id="site-header"></div>
+<main id="main">
+
+<div class="wrap" id="bag-root"></div>
+
+</main>
+<footer id="site-footer"></footer>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+(function () {
+  var D = window.DUCTE, root = document.getElementById('bag-root');
+  function render() {
+    var items = D.bag.items();
+    if (!items.length) {
+      root.innerHTML = '<div class="empty"><h1>Your bag is empty.</h1><a class="link" href="collection.html">Explore the Collection</a></div>';
+      return;
+    }
+    var sub = D.bag.subtotal();
+    root.innerHTML = '<div class="bag-page"><div><h1>Your Bag</h1><div class="lines">' + items.map(function (i) {
+      var s = D.shade(i.shade), f = D.formats[i.format], url = D.productUrl(i.shade, i.format);
+      return '<div class="line" data-s="' + i.shade + '" data-f="' + i.format + '">' +
+        '<a href="' + url + '" aria-label="View ' + s.name + ', ' + f.name + '"><img src="' + D.photo(i.shade, i.format + '-hero') + '" alt=""></a>' +
+        '<div><p class="eyebrow">No. ' + s.n + ' · ' + s.family + '</p><a class="line-name" href="' + url + '">' + s.name + '</a><p class="small muted">' + f.line + '</p>' +
+        '<div class="qty-row"><span class="qty"><button type="button" data-a="-1" aria-label="Decrease quantity">−</button><output aria-live="polite">' + i.qty + '</output><button type="button" data-a="1" aria-label="Increase quantity">+</button></span>' +
+        '<button type="button" class="remove">Remove</button></div></div>' +
+        '<p class="line-price">' + D.money(f.price * i.qty) + '</p></div>';
+    }).join('') + '</div>' +
+      '<label class="field" style="margin-top:28px"><span>A message for the atelier (optional)</span><textarea rows="3" id="atelier-note"></textarea></label></div>' +
+      '<aside class="summary"><p class="caps" style="margin-bottom:14px">Summary</p>' +
+      '<div class="row"><span>Subtotal</span><span>' + D.money(sub) + '</span></div>' +
+      '<div class="row"><span>Complimentary Delivery</span><span>$0</span></div>' +
+      '<div class="row total"><span>Total</span><span>' + D.money(sub) + '</span></div>' +
+      '<a class="btn btn-block" href="checkout.html">Proceed to Checkout</a></aside></div>';
+    root.querySelectorAll('.line').forEach(function (l) {
+      var s = l.dataset.s, f = l.dataset.f;
+      l.querySelectorAll('.qty button').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var cur = D.bag.items().find(function (i) { return i.shade === Number(s) && i.format === f; });
+          D.bag.setQty(s, f, Math.max(0, (cur ? cur.qty : 0) + Number(b.dataset.a)));
+        });
+      });
+      l.querySelector('.remove').addEventListener('click', function () { D.bag.remove(s, f); });
+    });
+    var note = document.getElementById('atelier-note');
+    try { note.value = sessionStorage.getItem('ducte-note') || ''; } catch (e) {}
+    note.addEventListener('input', function () { try { sessionStorage.setItem('ducte-note', note.value); } catch (e) {} });
+  }
+  document.addEventListener('bag:change', render);
+  render();
+})();</script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Shade Consultation — ducté</title>
+<meta name="description" content="ducté — tape couture, shade-matched to the factory finish of your car. Hand-wound in Akron, Ohio.">
+<meta name="theme-color" content="#2A211C">
+<meta property="og:title" content="Your Shade Consultation — ducté">
+<meta property="og:description" content="ducté — tape couture, shade-matched to the factory finish of your car. Hand-wound in Akron, Ohio.">
+<meta property="og:image" content="images/pages/home-hero.jpg">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="consultation" class="consult">
+
+<main id="main">
+
+<div class="c-top"><a href="index.html" aria-label="ducté home" id="c-logo"></a><p class="c-steps" id="c-steps"></p><a class="c-close" href="index.html">Close ×</a><span class="c-progress" id="c-prog"></span></div>
+<div class="c-stage" id="stage"></div>
+
+</main>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+(function () {
+  var D = window.DUCTE, st = { step: 0 }, stage = document.getElementById('stage');
+  document.getElementById('c-logo').innerHTML = D.logo;
+  var IMG = ['consult-welcome', 'consult-marque', 'consult-keys', 'consult-swatches', 'consult-scratch'];
+  var years = []; for (var y = 2026; y >= 2003; y--) years.push(y);
+  function img(src, alt) { return '<div class="ratio"><img src="' + src + '" alt="' + (alt || '') + '"></div>'; }
+  function back() { return st.step > 1 ? '<p style="margin-top:28px"><button type="button" class="remove" id="c-back">← Back</button></p>' : ''; }
+  function go(s) { st.step = s; render(); window.scrollTo(0, 0); }
+  function render() {
+    var s = st.step, html = '';
+    var names = ['I', 'II', 'III', 'IV'];
+    document.getElementById('c-steps').innerHTML = s >= 1 && s <= 4 ? names.map(function (x, i) { return i + 1 === s ? '<b>' + x + '</b>' : x; }).join('  ·  ') : (s === 5 ? 'Consultation complete' : '');
+    document.getElementById('c-prog').style.width = (s / 5 * 100) + '%';
+    if (s === 0) html = '<div class="c-q"><h1>Your Shade Consultation</h1><p>A private appointment with the atelier. Four questions. One exact match.</p><button class="btn" type="button" id="begin">Begin</button></div>' + img('images/pages/' + IMG[0] + '.jpg', 'A gloved hand on a steering wheel');
+    if (s === 1) html = '<div class="c-q"><h1>Who made her?</h1><div class="chips">' + D.marques.map(function (m) { return '<button type="button" class="chip" data-m="' + m.id + '" aria-pressed="' + (st.marque === m.id) + '">' + m.title + '</button>'; }).join('') + '</div>' + back() + '</div>' + img('images/pages/' + IMG[1] + '.jpg', 'A hood ornament, softly blurred');
+    if (s === 2) {
+      var m = D.marques.find(function (x) { return x.id === st.marque; });
+      html = '<div class="c-q"><h1>When was she made?</h1><div style="max-width:420px">' +
+        '<label class="field"><span>Year</span><select id="yr"><option value="">Select year</option>' + years.map(function (y) { return '<option' + (String(st.year) === String(y) ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select></label>' +
+        '<label class="field"><span>Model</span><select id="md"><option value="">Select model</option>' + m.models.map(function (x) { return '<option' + (st.model === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label>' +
+        '<button class="btn" type="button" id="cont" disabled>Continue</button></div>' + back() + '</div>' + img('images/pages/' + IMG[2] + '.jpg', 'Her car key on silk');
+    }
+    if (s === 3) {
+      var mm = D.marques.find(function (x) { return x.id === st.marque; });
+      html = '<div class="c-q"><h1>Select the finish she left the factory in.</h1><div class="swatches">' + mm.shades.map(function (n) { var sh = D.shade(n); return '<button type="button" class="swatch" data-n="' + n + '"><i style="background:' + sh.hex + '"></i><span>' + sh.finish + '</span></button>'; }).join('') + '</div>' + back() + '</div>' + img('images/pages/' + IMG[3] + '.jpg', 'Paint swatch cards');
+    }
+    if (s === 4) html = '<div class="c-q"><h1>How may we help?</h1><div class="moments">' +
+      [['retouche', 'A fine line'], ['rouleau', 'A deeper mark'], ['coffret', 'Something has come loose']].map(function (o) { return '<button type="button" class="moment" data-f="' + o[0] + '"><b>' + o[1] + '</b><span>→ ' + D.formats[o[0]].name + '</span></button>'; }).join('') +
+      '</div>' + back() + '</div>' + img('images/pages/' + IMG[4] + '.jpg', 'A fine scratch in raking light');
+    if (s === 5) {
+      var sh = D.shade(st.shade), f = D.formats[st.format], mk = D.marques.find(function (x) { return x.id === st.marque; });
+      html = '<div class="c-q result"><p class="eyebrow">Your Shade</p><p class="eyebrow" style="color:var(--ink);margin-top:10px">No. ' + sh.n + '</p><h1>' + sh.name + '</h1>' +
+        '<p class="small muted">Matched to ' + sh.brand + ', ' + sh.finish + (st.model ? ' · ' + st.year + ' ' + st.model : '') + '</p>' +
+        '<p class="note">' + sh.note + ' We recommend ' + f.name + '.</p>' +
+        '<div class="actions"><button class="btn" type="button" id="r-add">Add to Bag · ' + D.money(f.price) + '</button><a class="link" href="' + D.productUrl(sh.n, st.format) + '">View the shade</a></div>' +
+        '<p class="small muted" style="margin-top:22px">Your consultation has been recorded with the atelier.</p>' +
+        '<p style="margin-top:18px"><button type="button" class="remove" id="c-restart">Begin again</button></p></div>' + img(D.photo(sh.n, st.format + '-hero'), sh.name + ', ' + f.name);
+    }
+    stage.innerHTML = html;
+    var b = document.getElementById('c-back'); if (b) b.addEventListener('click', function () { go(st.step - 1); });
+    if (s === 0) document.getElementById('begin').addEventListener('click', function () { go(1); });
+    if (s === 1) stage.querySelectorAll('.chip').forEach(function (c) { c.addEventListener('click', function () { if (st.marque !== c.dataset.m) { st.model = ''; } st.marque = c.dataset.m; go(2); }); });
+    if (s === 2) {
+      var yr = document.getElementById('yr'), md = document.getElementById('md'), ct = document.getElementById('cont');
+      var chk = function () { st.year = yr.value; st.model = md.value; ct.disabled = !(yr.value && md.value); };
+      yr.addEventListener('change', chk); md.addEventListener('change', chk); chk();
+      ct.addEventListener('click', function () { go(3); });
+    }
+    if (s === 3) stage.querySelectorAll('.swatch').forEach(function (c) { c.addEventListener('click', function () { st.shade = Number(c.dataset.n); go(4); }); });
+    if (s === 4) stage.querySelectorAll('.moment').forEach(function (c) { c.addEventListener('click', function () { st.format = c.dataset.f; go(5); }); });
+    if (s === 5) {
+      document.getElementById('r-add').addEventListener('click', function () { D.bag.add(st.shade, st.format, 1); });
+      document.getElementById('c-restart').addEventListener('click', function () { st = { step: 0 }; go(1); });
+    }
+  }
+  render();
+})();</script>
+</body>
+</html>

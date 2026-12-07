@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ducté</title>
+<meta name="description" content="ducté — tape couture, shade-matched to the factory finish of your car. Hand-wound in Akron, Ohio.">
+<meta name="theme-color" content="#2A211C">
+<meta property="og:title" content="ducté">
+<meta property="og:description" content="ducté — tape couture, shade-matched to the factory finish of your car. Hand-wound in Akron, Ohio.">
+<meta property="og:image" content="images/pages/home-hero.jpg">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="collection">
+<div id="site-header"></div>
+<main id="main">
+
+<div class="wrap">
+  <a class="back" href="collection.html">← The Collection</a>
+  <div class="product">
+    <div>
+      <div class="gallery-main"><div class="gallery-track" id="track"></div><div class="gallery-dots" id="dots"></div></div>
+      <div class="thumbs" id="thumbs" aria-label="Photos"></div>
+    </div>
+    <div class="details">
+      <p class="eyebrow" id="p-eyebrow"></p>
+      <h1 id="p-name"></h1>
+      <p class="small muted" id="p-oem"></p>
+      <p class="note" id="p-note"></p>
+      <p class="desc" id="p-desc"></p>
+      <p class="spec" id="p-spec"></p>
+      <p class="eyebrow" style="color:var(--ink)">Format</p>
+      <div class="formats" role="radiogroup" aria-label="Format" id="formats"></div>
+      <button class="btn btn-block" type="button" id="add">Add to Bag</button>
+    </div>
+  </div>
+  <section class="perks">
+    <div><svg viewBox="0 0 30 30"><rect x="3" y="9" width="24" height="17"/><path d="M3 9l12 8 12-8M9 9V5h12v4"/></svg><h3>Complimentary Delivery</h3><p class="small">Every rouleau arrives in its signature tube, wrapped in tissue, sealed by hand.</p></div>
+    <div><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="12"/><path d="M10 15.5l3.5 3.5L20.5 11"/></svg><h3>The ducté Promise</h3><p class="small">If your shade is not perfect, we will rematch it.</p></div>
+    <div><svg viewBox="0 0 30 30"><rect x="4" y="11" width="22" height="15"/><path d="M2 11h26v-4H2zM15 7v19M15 7c-3-5-8-3-6 0M15 7c3-5 8-3 6 0"/></svg><h3>Offer It as a Gift</h3><p class="small">Include a handwritten card.</p></div>
+  </section>
+</div>
+
+</main>
+<footer id="site-footer"></footer>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+(function () {
+  var D = window.DUCTE, q = new URLSearchParams(location.search);
+  var n = Math.min(15, Math.max(1, parseInt(q.get('shade'), 10) || 1));
+  var fmt = D.formats[q.get('format')] ? q.get('format') : 'rouleau';
+  var s = D.shade(n), idx = 0;
+  var track = document.getElementById('track'), thumbs = document.getElementById('thumbs'), dots = document.getElementById('dots');
+  document.getElementById('p-eyebrow').textContent = 'No. ' + n + ' · ' + s.family;
+  document.getElementById('p-name').textContent = s.name;
+  document.getElementById('p-oem').textContent = 'Formulated for ' + s.oem;
+  document.getElementById('p-note').textContent = s.note;
+  document.getElementById('p-desc').textContent = s.desc;
+  document.getElementById('p-spec').textContent = s.spec;
+  var labels = { 'rouleau-hero': 'Le Rouleau', 'rouleau-packaging': 'Le Rouleau with its tube', 'retouche-hero': 'La Retouche', 'retouche-packaging': 'La Retouche with its box', 'coffret-hero': 'Le Coffret, open', 'coffret-flatlay': 'Le Coffret, laid out', closeup: 'Close-up on the paint', hand: 'Swatched on the car', car: 'Matched to ' + s.oem };
+  function setIdx(i, scroll) {
+    idx = i;
+    thumbs.querySelectorAll('button').forEach(function (b, k) { b.setAttribute('aria-current', k === i); });
+    dots.querySelectorAll('span').forEach(function (d, k) { d.className = k === i ? 'on' : ''; });
+    if (scroll) track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
+  }
+  function renderGallery() {
+    var keys = D.gallery[fmt];
+    track.innerHTML = keys.map(function (k, i) { return '<img src="' + D.photo(n, k) + '" alt="No. ' + n + ' ' + s.name + ' — ' + labels[k] + '"' + (i ? ' loading="lazy"' : '') + '>'; }).join('');
+    thumbs.innerHTML = keys.map(function (k, i) { return '<button type="button" aria-label="Photo ' + (i + 1) + ': ' + labels[k] + '"><img src="' + D.photo(n, k) + '" alt="" loading="lazy"></button>'; }).join('');
+    dots.innerHTML = keys.map(function () { return '<span></span>'; }).join('');
+    thumbs.querySelectorAll('button').forEach(function (b, i) { b.addEventListener('click', function () { setIdx(i, true); }); });
+    track.scrollLeft = 0; setIdx(0, false);
+  }
+  var st;
+  track.addEventListener('scroll', function () { clearTimeout(st); st = setTimeout(function () { var i = Math.round(track.scrollLeft / track.clientWidth); if (i !== idx) setIdx(i, false); }, 60); });
+  var fbox = document.getElementById('formats');
+  function renderFormats() {
+    fbox.innerHTML = Object.keys(D.formats).map(function (k) {
+      var f = D.formats[k];
+      return '<button type="button" role="radio" class="format" data-f="' + k + '" aria-checked="' + (k === fmt) + '"><b>' + f.name + '</b><span>' + f.sub + '</span><em>' + D.money(f.price) + '</em></button>';
+    }).join('');
+    fbox.querySelectorAll('.format').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (b.dataset.f === fmt) return;
+        fmt = b.dataset.f; renderFormats(); renderGallery(); update();
+        history.replaceState(null, '', D.productUrl(n, fmt));
+      });
+    });
+  }
+  function update() {
+    document.getElementById('add').textContent = 'Add to Bag · ' + D.money(D.formats[fmt].price);
+    document.title = s.name + ' — ' + D.formats[fmt].name + ' — ducté';
+  }
+  document.getElementById('add').addEventListener('click', function () { D.bag.add(n, fmt, 1); });
+  renderFormats(); renderGallery(); update();
+})();</script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout — ducté</title>
+<meta name="description" content="ducté — tape couture, shade-matched to the factory finish of your car. Hand-wound in Akron, Ohio.">
+<meta name="theme-color" content="#2A211C">
+<meta property="og:title" content="Checkout — ducté">
+<meta property="og:description" content="ducté — tape couture, shade-matched to the factory finish of your car. Hand-wound in Akron, Ohio.">
+<meta property="og:image" content="images/pages/home-hero.jpg">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="bag">
+<div id="site-header"></div>
+<main id="main">
+
+<div class="wrap" id="co-root"></div>
+
+</main>
+<footer id="site-footer"></footer>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+(function () {
+  var D = window.DUCTE, root = document.getElementById('co-root'), step = 1;
+  var data = {};
+  if (!D.bag.count()) { location.replace('bag.html'); return; }
+  function summary() {
+    var sub = D.bag.subtotal();
+    return '<aside class="summary"><p class="caps" style="margin-bottom:14px">Summary</p><div class="summary-items">' +
+      D.bag.items().map(function (i) { var s = D.shade(i.shade); return '<div class="row"><span>' + i.qty + ' × ' + s.name + ', ' + D.formats[i.format].name + '</span><span>' + D.money(D.formats[i.format].price * i.qty) + '</span></div>'; }).join('') +
+      '</div><div class="row"><span>Subtotal</span><span>' + D.money(sub) + '</span></div><div class="row"><span>Complimentary Delivery</span><span>$0</span></div>' +
+      '<div class="row total"><span>Total</span><span>' + D.money(sub) + '</span></div><a class="small muted" href="bag.html">Edit bag</a></aside>';
+  }
+  function steps() {
+    var n = ['Address', 'Shipping', 'Payment'];
+    return '<p class="steps-nav">' + n.map(function (x, i) { return i + 1 === step ? '<b>' + x + '</b>' : x; }).join(' → ') + '</p>';
+  }
+  function f(name, label, ac, type) { return '<label class="field"><span>' + label + '</span><input name="' + name + '" ' + (ac ? 'autocomplete="' + ac + '" ' : '') + 'type="' + (type || 'text') + '" value="' + (data[name] || '') + '" required></label>'; }
+  function render() {
+    var body;
+    if (step === 1) body = '<h2>Where shall we deliver?</h2>' + f('name', 'Full name', 'name') + f('street', 'Street address', 'street-address') +
+      '<div class="row3">' + f('city', 'City', 'address-level2') + f('state', 'State', 'address-level1') + f('zip', 'ZIP', 'postal-code') + '</div>' +
+      '<button class="btn btn-block" type="submit">Continue to Shipping</button>';
+    if (step === 2) body = '<h2>Shipping</h2><div class="ship-opt"><i></i><div><p>Complimentary Delivery</p><p class="small muted">Wrapped and sealed by hand.</p></div></div>' +
+      '<button class="btn btn-block" type="submit">Continue to Payment</button><p style="margin-top:14px"><button type="button" class="remove" data-back>Back</button></p>';
+    if (step === 3) body = '<h2>Payment</h2><p class="demo-note">This is a design demonstration. No payment is taken and no card details are needed — the fields below are illustrative only.</p>' +
+      '<label class="field"><span>Card number</span><input disabled placeholder="•••• •••• •••• ••••"></label>' +
+      '<div class="row2"><label class="field"><span>Expiry</span><input disabled placeholder="MM / YY"></label><label class="field"><span>CVC</span><input disabled placeholder="•••"></label></div>' +
+      '<label class="field"><span>Name on card</span><input disabled placeholder="' + (data.name || '') + '"></label>' +
+      '<button class="btn btn-block" type="submit">Place Order</button><p style="margin-top:14px"><button type="button" class="remove" data-back>Back</button></p>';
+    root.innerHTML = '<div class="bag-page checkout"><form id="co" novalidate>' + steps() + body + '</form>' + summary() + '</div>';
+    var form = document.getElementById('co');
+    var back = form.querySelector('[data-back]'); if (back) back.addEventListener('click', function () { step--; render(); });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (step === 1) {
+        var bad = Array.prototype.find.call(form.querySelectorAll('input'), function (i) { return !i.value.trim(); });
+        if (bad) { bad.focus(); bad.style.borderColor = '#a3141c'; return; }
+        form.querySelectorAll('input').forEach(function (i) { data[i.name] = i.value; });
+      }
+      if (step < 3) { step++; render(); window.scrollTo(0, 0); return; }
+      var order = { no: 'DT-' + String(Math.floor(10000 + Math.random() * 89999)), items: D.bag.items() };
+      try { sessionStorage.setItem('ducte-last-order', JSON.stringify(order)); } catch (err) {}
+      D.bag.clear();
+      location.href = 'merci.html';
+    });
+  }
+  render();
+})();</script>
+</body>
+</html>

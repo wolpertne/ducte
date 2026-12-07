@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Collection — ducté</title>
+<meta name="description" content="ducté — tape couture, shade-matched to the factory finish of your car. Hand-wound in Akron, Ohio.">
+<meta name="theme-color" content="#2A211C">
+<meta property="og:title" content="The Collection — ducté">
+<meta property="og:description" content="ducté — tape couture, shade-matched to the factory finish of your car. Hand-wound in Akron, Ohio.">
+<meta property="og:image" content="images/pages/home-hero.jpg">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="collection">
+<div id="site-header"></div>
+<main id="main">
+
+<header class="page-head">
+  <h1>The Collection</h1>
+  <p>Matched to the factory. Hand-wound in Akron.</p>
+  <div class="tabs" role="tablist" aria-label="Browse the Collection">
+    <button type="button" role="tab" data-tab="sig">Signature</button>
+    <button type="button" role="tab" data-tab="shade">By Shade</button>
+    <button type="button" role="tab" data-tab="marque">By Marque</button>
+  </div>
+</header>
+<div id="coll"></div>
+<section class="cta-band"><h2>Uncertain of your shade?</h2><a class="link" href="consultation.html">Begin a consultation</a></section>
+
+</main>
+<footer id="site-footer"></footer>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+(function () {
+  var D = window.DUCTE, el = document.getElementById('coll');
+  var row = function (ns) { return '<div class="grid3">' + ns.map(D.card).join('') + '</div>'; };
+  function render(tab) {
+    document.querySelectorAll('.tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.tab === tab); });
+    if (tab === 'sig') {
+      el.innerHTML = '<div class="wrap coll-grid">' + row([1, 2, 3]) +
+        '<div class="editorial"><img src="images/pages/collection-mirror.jpg" alt="A champagne side mirror held by two wraps of tape" loading="lazy"><p>Every rouleau is wound by hand.</p></div>' +
+        row([4, 5, 6]) + row([7, 8, 9]) +
+        '<div class="coffret-feature"><div class="ratio"><img src="images/pages/collection-coffret.jpg" alt="Le Coffret open on the hood of a champagne car" loading="lazy"></div>' +
+        '<div><h2>Le Coffret.</h2><p>The complete ritual, in one box.</p><a class="link" href="consultation.html">Find your shade</a></div></div>' +
+        row([10, 11, 12]) + row([13, 14, 15]) + '</div>';
+    } else {
+      var groups = tab === 'shade' ? D.families : D.marques;
+      el.innerHTML = '<nav class="jump" aria-label="Jump to section">' + groups.map(function (g) { return '<a href="#' + g.id + '">' + g.title + '</a>'; }).join('') + '</nav>' +
+        '<div class="wrap">' + groups.map(function (g) {
+          return '<section class="group" id="' + g.id + '"><h2>' + g.title + '</h2><p>' + (g.line || 'Formulated for ' + g.title) + '</p>' + row(g.shades) + '</section>';
+        }).join('') + '</div>';
+      var hh = document.getElementById('site-header').offsetHeight;
+      el.querySelector('.jump').style.top = hh + 'px';
+      el.querySelectorAll('.group').forEach(function (s) { s.style.scrollMarginTop = (hh + 70) + 'px'; });
+    }
+  }
+  var params = new URLSearchParams(location.search);
+  var tab = params.get('tab');
+  if (['sig', 'shade', 'marque'].indexOf(tab) < 0) tab = 'sig';
+  render(tab);
+  document.querySelectorAll('.tabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      render(b.dataset.tab);
+      history.replaceState(null, '', 'collection.html' + (b.dataset.tab === 'sig' ? '' : '?tab=' + b.dataset.tab));
+    });
+  });
+  if (location.hash && tab !== 'sig') {
+    var go = function () { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    if (document.readyState === 'complete') setTimeout(go, 60); else window.addEventListener('load', function () { setTimeout(go, 60); });
+    setTimeout(go, 300);
+  }
+})();</script>
+</body>
+</html>

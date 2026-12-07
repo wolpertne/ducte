@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merci — ducté</title>
+<meta name="description" content="ducté — tape couture, shade-matched to the factory finish of your car. Hand-wound in Akron, Ohio.">
+<meta name="theme-color" content="#2A211C">
+<meta property="og:title" content="Merci — ducté">
+<meta property="og:description" content="ducté — tape couture, shade-matched to the factory finish of your car. Hand-wound in Akron, Ohio.">
+<meta property="og:image" content="images/pages/home-hero.jpg">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="bag">
+<div id="site-header"></div>
+<main id="main">
+
+<div class="wrap merci">
+  <div class="ratio"><img id="m-img" src="images/photos/1-rouleau-packaging.jpg" alt=""></div>
+  <div><h1>Merci.</h1><p id="m-text">Your rouleau is being wound. You will be notified when it leaves Akron.</p>
+  <p class="small muted" style="margin:16px 0 26px" id="m-no"></p><a class="link" href="index.html">Return to the house</a></div>
+</div>
+
+</main>
+<footer id="site-footer"></footer>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+(function () {
+  var D = window.DUCTE, o = null;
+  try { o = JSON.parse(sessionStorage.getItem('ducte-last-order') || 'null'); } catch (e) {}
+  if (o && o.items && o.items.length) {
+    var first = o.items[0], key = first.format === 'coffret' ? 'coffret-hero' : first.format + '-packaging';
+    document.getElementById('m-img').src = D.photo(first.shade, key);
+    if (first.format === 'coffret') document.getElementById('m-text').textContent = 'Your coffret is being assembled. You will be notified when it leaves Akron.';
+    document.getElementById('m-no').textContent = 'Order No. ' + o.no;
+  } else {
+    document.getElementById('m-no').textContent = 'Order No. DT-00001';
+  }
+})();</script>
+</body>
+</html>
