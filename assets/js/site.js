@@ -137,4 +137,72 @@
       '<p class="eyebrow">No. ' + n + '</p><p class="card-name">' + s.name + '</p>' +
       '<p class="small muted">Formulated for ' + s.oem + '</p><p class="price">$85</p></a>';
   };
+  /* ---------- typesetting: no widows, orphans or stranded short words ---------- */
+  var NB = ' ', BLOCKS = 'h1,h2,h3,h4,p,li,blockquote,figcaption,dt,dd,label>span,.moment b,.moment span,.swatch span';
+  function textNodes(el) {
+    var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
+      var p = n.parentNode; return p && /^(SCRIPT|STYLE|TEXTAREA|OPTION|SELECT)$/.test(p.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } });
+    var out = [], n; while ((n = w.nextNode())) out.push(n); return out;
+  }
+  function keepHyphens(el) {
+    // hyphenated words (Saint-Tropez, mirror-gloss) never split across lines
+    textNodes(el).forEach(function (n) {
+      if (n.parentNode.classList && n.parentNode.classList.contains('nw')) return;
+      var v = n.nodeValue, re = /[A-Za-zÀ-ÿ]+(?:-[A-Za-zÀ-ÿ]+)+[.,;:!?’”)]*/g, m, last = 0, frag = null;
+      while ((m = re.exec(v))) {
+        frag = frag || document.createDocumentFragment();
+        frag.appendChild(document.createTextNode(v.slice(last, m.index)));
+        var sp = document.createElement('span'); sp.className = 'nw'; sp.style.whiteSpace = 'nowrap'; sp.textContent = m[0];
+        frag.appendChild(sp); last = m.index + m[0].length;
+      }
+      if (frag) { frag.appendChild(document.createTextNode(v.slice(last))); n.parentNode.replaceChild(frag, n); }
+    });
+  }
+  function setType(el) {
+    keepHyphens(el);
+    var nodes = textNodes(el), orig = nodes.map(function (n) { return n.nodeValue; });
+    function fits() { return !el.clientWidth || el.scrollWidth <= el.clientWidth + 1; }
+    function restore() { nodes.forEach(function (n, i) { n.nodeValue = orig[i]; }); }
+    if (!fits()) return;
+    glue(nodes); tail(el, nodes);
+    if (fits()) return;
+    restore(); glue(nodes);              // lighter passes when a heading would overflow
+    if (fits()) return;
+    restore(); tail(el, nodes);
+    if (!fits()) restore();
+  }
+  function glue(nodes) {
+    nodes.forEach(function (n) {
+      var v = n.nodeValue, t = v
+        // a short word that opens a sentence travels with the next word ("We recommend")
+        .replace(/(^|[.!?…:;]["”’)]?\s+)([A-Za-zÀ-ÿ]{1,3}) (?=\S|$)/g, '$1$2' + NB)
+        // one- and two-letter words never sit alone at the end of a line ("a", "to", "of")
+        .replace(/(^|\s)([A-Za-zÀ-ÿ&]{1,2}) (?=\S|$)/g, '$1$2' + NB)
+        .replace(/(^|\s)([A-Za-zÀ-ÿ&]{1,2}) (?=\S|$)/g, '$1$2' + NB); // twice, for runs like "to a"
+      if (t !== v) n.nodeValue = t;
+    });
+  }
+  function tail(el, nodes) {
+    // the last two words stay together, so no paragraph ends on a single word
+    var words = el.textContent.trim().split(/[\s ]+/);
+    if (words.length < 3 || /\u00a0\S+\s*$/.test(el.textContent)) return;
+    if (words.slice(-2).join(' ').length > 22) return;
+    for (var i = nodes.length - 1; i >= 0; i--) {
+      var v2 = nodes[i].nodeValue.replace(/\s+$/, ''), k = v2.lastIndexOf(' ');
+      if (!v2) continue;
+      if (k > -1) { nodes[i].nodeValue = v2.slice(0, k) + NB + nodes[i].nodeValue.slice(k + 1); }
+      break;
+    }
+  }
+  function typeset(root) {
+    (root.querySelectorAll ? root : document).querySelectorAll(BLOCKS).forEach(setType);
+    if (root.matches && root.matches(BLOCKS)) setType(root);
+  }
+  D.typeset = typeset;
+  typeset(document);
+  var pend = false;
+  new MutationObserver(function (list) {
+    if (pend) return; pend = true;
+    requestAnimationFrame(function () { pend = false; typeset(document); });
+  }).observe(document.body, { childList: true, subtree: true });
 })();

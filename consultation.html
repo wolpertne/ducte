@@ -52,7 +52,7 @@
       html = '<div class="c-q"><h1>Select the finish she left the factory in.</h1><div class="swatches">' + mm.shades.map(function (n) { var sh = D.shade(n); return '<button type="button" class="swatch" data-n="' + n + '"><i style="background:' + sh.hex + '"></i><span>' + sh.finish + '</span></button>'; }).join('') + '</div>' + back() + '</div>' + img('images/pages/' + IMG[3] + '.jpg', 'Paint swatch cards');
     }
     if (s === 4) html = '<div class="c-q"><h1>How may we help?</h1><div class="moments">' +
-      [['retouche', 'A fine line'], ['rouleau', 'A deeper mark'], ['coffret', 'Something has come loose']].map(function (o) { return '<button type="button" class="moment" data-f="' + o[0] + '"><b>' + o[1] + '</b><span>→ ' + D.formats[o[0]].name + '</span></button>'; }).join('') +
+      [['retouche', 'A fine line'], ['rouleau', 'A deeper mark'], ['coffret', 'Something has come loose']].map(function (o) { return '<button type="button" class="moment" data-f="' + o[0] + '"><b>' + D.formats[o[0]].name + '</b><span>→ ' + o[1] + '</span></button>'; }).join('') +
       '</div>' + back() + '</div>' + img('images/pages/' + IMG[4] + '.jpg', 'A fine scratch in raking light');
     if (s === 5) {
       var sh = D.shade(st.shade), f = D.formats[st.format], mk = D.marques.find(function (x) { return x.id === st.marque; });

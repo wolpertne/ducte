@@ -21,6 +21,8 @@ a { color: inherit; }
 button { font: inherit; color: inherit; }
 h1, h2, h3 { font-family: var(--serif); font-weight: 400; margin: 0; line-height: 1.1; }
 p { margin: 0; }
+h1, h2, h3, h4 { text-wrap: balance; }
+p, li, blockquote, figcaption, dd { text-wrap: pretty; }
 .wrap { max-width: calc(var(--wrap) + 2 * var(--pad)); margin: 0 auto; padding: 0 var(--pad); }
 .serif { font-family: var(--serif); }
 .italic { font-style: italic; }
@@ -318,15 +320,16 @@ body.consult { background: var(--ivoire); }
 .chips { display: flex; flex-wrap: wrap; gap: 10px; max-width: 460px; }
 .chip { background: #fff; border: 1px solid #ddd5c8; padding: 12px 18px; font: 400 21px/1 var(--serif); cursor: pointer; transition: border-color .2s; }
 .chip:hover, .chip[aria-pressed="true"] { border-color: var(--espresso); }
-.swatches { display: flex; flex-wrap: wrap; gap: 20px; }
-.swatch { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; width: 150px; }
-.swatch i { display: block; width: 150px; height: 150px; border: 1px solid rgba(0,0,0,.08); box-shadow: inset 0 0 0 6px rgba(255,255,255,.0); transition: transform .2s; }
+.swatches { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+.swatch { display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; align-self: flex-start; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; width: 150px; }
+.swatch i { display: block; flex: none; width: 150px; height: 150px; border: 1px solid rgba(0,0,0,.08); box-shadow: inset 0 0 0 6px rgba(255,255,255,.0); transition: transform .2s; }
 .swatch:hover i { transform: translateY(-3px); }
-.swatch span { display: block; font: 400 20px/1.2 var(--serif); margin-top: 10px; }
+.swatch span { display: block; font: 400 20px/1.2 var(--serif); margin-top: 10px; text-wrap: balance; }
 .moments { display: flex; flex-direction: column; gap: 10px; max-width: 480px; }
 .moment { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #fff; border: 1px solid #ddd5c8; padding: 16px 20px; cursor: pointer; text-align: left; }
 .moment b { font: 400 22px/1.2 var(--serif); }
-.moment span { font-size: 12px; color: var(--taupe); }
+.moment b { flex: none; }
+.moment span { font: 500 11px/1.4 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--taupe); text-align: right; text-wrap: balance; }
 .moment:hover { border-color: var(--espresso); }
 .result h1 { font: italic 400 clamp(40px, 5vw, 56px)/1.1 var(--serif); margin: 4px 0 18px; }
 .result .note { font: italic 400 22px/1.4 var(--serif); margin: 10px 0 26px; max-width: 480px; }
